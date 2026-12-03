@@ -124,6 +124,17 @@ tar -xzf "$ARCHIVE" -C "$TEMP/extract" --no-same-owner
 BUNDLE=$TEMP/extract/wand-core
 [ -f "$BUNDLE/install.sh" ] && [ -d "$BUNDLE/bin" ] || fail 'Unexpected bundle layout; nothing was installed.'
 
+if [ -f /opt/wand-core/current/VERSION ]; then
+  current=$(cat /opt/wand-core/current/VERSION)
+  current_build=$(json_field "$(cat /opt/wand-core/current/build.json 2>/dev/null)" build number)
+  candidate=$(cat "$BUNDLE/VERSION")
+  candidate_build=$(json_field "$(cat "$BUNDLE/build.json")" build number)
+  if [ "$("$BUNDLE/bin/updater" compare "$candidate" "$current")" != newer ] || [ "${candidate_build:-0}" -le "${current_build:-0}" ]; then
+    printf 'Keeping installed Wand Core %s (%s).\n' "$current" "$current_build"
+    exit 0
+  fi
+fi
+
 if [ -e /opt/wand/current ] || systemctl list-unit-files wand-scheduler.service 2>/dev/null | grep -q wand-scheduler; then
   printf '%s\n' 'An older Wand install (wand-scheduler / wand-server) is left as is; both default to port 3210, so stop the old services first or set WAND_PORT to another port.'
 fi

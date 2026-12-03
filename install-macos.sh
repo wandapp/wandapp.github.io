@@ -29,7 +29,7 @@ valid_version() { printf '%s' "$1" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0
 # newer A A_BUILD B B_BUILD: (A, A_BUILD) is a later build than (B, B_BUILD) (semver: a release sorts after its betas)
 newer() {
   key() { printf '%s %s' "$1" "${2:-0}" | awk '{ split($1, p, /[.-]/); b = (p[4] == "beta") ? p[5] : 999999; printf "%09d%09d%09d%09d%012d", p[1], p[2], p[3], b, $2 }'; }
-  [ "$(key "$1" "$2")" \> "$(key "$3" "$4")" ]
+  [ "${2:-0}" -gt "${4:-0}" ] && [ "$(key "$1" 0)" \> "$(key "$3" 0)" ]
 }
 [ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] || fail 'This release requires Apple Silicon macOS 13 or newer.'
 MAJOR=$(sw_vers -productVersion | cut -d. -f1)
