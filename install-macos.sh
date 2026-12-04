@@ -131,12 +131,15 @@ else
       for _ in $(seq 1 20); do pgrep -f "$APP_PATH/Contents/MacOS/" >/dev/null || break; sleep 0.5; done
       if pgrep -f "$APP_PATH/Contents/MacOS/" >/dev/null; then fail 'Wand did not quit; quit it and run this again. Nothing was changed.'; fi
     fi
-    BACKUP=$DEST/Wand.previous.$(date +%Y%m%d%H%M%S).app
-    [ ! -e "$BACKUP" ] || fail 'A backup with this timestamp already exists; retry shortly.'
+    BACKUPS=$DEST/.Wand.backups
+    if [ ! -d "$BACKUPS" ]; then mkdir "$BACKUPS"; fi
+    [ ! -L "$BACKUPS" ] || fail 'Refusing a symlink backup directory.'
+    BACKUP=$BACKUPS/Wand.previous.$(date +%s).$(uuidgen).app
+    [ ! -e "$BACKUP" ] && [ ! -L "$BACKUP" ] || fail 'The rollback path already exists.'
     mv "$APP_PATH" "$BACKUP"
     if ! mv "$APP" "$APP_PATH"; then mv "$BACKUP" "$APP_PATH"; fail 'Installation failed; previous App restored.'; fi
     # Keep the replacement and any bundle still hosting a daemon. Uncertain references also stay.
-    for old in "$DEST"/Wand.previous.*.app; do
+    for old in "$BACKUPS"/Wand.previous.*.app; do
       [ -d "$old" ] && [ ! -L "$old" ] && [ "$old" != "$BACKUP" ] || continue
       if /usr/sbin/lsof -t +w +D "$old" > "$TEMP/references" 2>&1; then continue
       else
