@@ -48,3 +48,11 @@ Ego Browser TaskSpace 3：1440×1000 和 390×844 实际布局无横向溢出；
 ## 2026-11-15 agentd 安装更新完成条件
 
 本地check、11项测试和静态构建通过。Mac/Linux脚本优先使用--restart-services，等待精确gateway目标、两项pending=false和持久记录完成；失败不算成功，旧包不宣称agent换新。Mac支持当前Helper目录并完整复制签名，保留被引用的旧App。无真实Linux宿主安装或远端发布；本轮官网源码未push，未更新主仓库submodule指针。实际Core/App安装验收与公开CI gate见主仓库VERIFICATION.md。
+
+## Linux 安装、SSH 转发与 Web 验收
+
+- 公开基线：在 Debian 12 ARM64 的 systemd 环境运行 `curl -fsSL https://wandapp.github.io/install.sh | sh`。直接 root 登录可安装公开 Core `0.5.30 (202612061330)`；带 `SUDO_USER=root` 的 root 环境被拒绝。非交互安装打印的 `<name>` 不能直接粘贴执行。
+- 候选版本通过：用隔离 HTTPS 环境部署构建后的官网和项目入口生成的 Linux ARM64 包 `0.5.30 (202612071650)`，执行相同的 `curl | sh`。root 和普通用户分别全新安装，三个 systemd 服务均运行，服务用户分别为 `wand` 和调用者，后者也验证了自定义端口 `4321`。
+- 两次安装均通过真实 OpenSSH 转发，在 Chrome 创建首个账号、重新登录、刷新工作台并生成配对码。Web 空白终端运行 `id -un`，回显预期的非 root 服务用户。经非回环地址直接创建首个账号仍返回 `403`。
+- 从公开 `0.5.29` 实际升级到候选 `0.5.30`。由 root 执行，保留普通服务用户、原 Web 账号和端口 `4322`，三个服务均在新构建上运行；原账号仍可经 SSH 转发登录，Web 首页返回 `200`。同版本重跑没有重启服务；停止测试用 gatewayd 后重跑会明确报未就绪。
+- 官网检查、12 项测试、静态构建和 20 项包安装回归均通过。本轮没有发布官网或 Core，没有验证 x64 运行时或完成原生 App 配对。

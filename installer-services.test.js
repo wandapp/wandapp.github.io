@@ -54,21 +54,48 @@ test("Linux chooses dual-service consent only when the bundle explicitly support
   const directory = mkdtempSync(join(tmpdir(), "wand-installer-scope-"));
   try {
     const source = read("./install-linux.sh");
-    const selection = source.match(/^RESTART_SCOPE=none\n[\s\S]*?^fi$/m)?.[0];
-    assert.ok(selection);
+    const selection = fn(source, "select_restart_scope");
     for (const [flags, expected] of [
-      ["--restart-terminal)\n--restart-services)", "services\n--restart-services"],
-      ["--restart-terminal)", "terminal\n--restart-terminal"],
+      ["--restart-terminal)\n--restart-services)", "services"],
+      ["--restart-terminal)", "terminal"],
       ["", "none"],
     ]) {
       writeFileSync(join(directory, "install.sh"), flags);
-      const result = spawnSync("sh", ["-c", `${selection}\nprintf '%s\\n' "$RESTART_SCOPE" "$@"`], {
+      const result = spawnSync("sh", ["-c", `${selection}\nRESTART_SCOPE=none\nselect_restart_scope "$BUNDLE/install.sh"\nprintf '%s\\n' "$RESTART_SCOPE"`], {
         encoding: "utf8", env: { ...process.env, BUNDLE: directory },
       });
       assert.equal(result.status, 0, result.stderr);
       assert.equal(result.stdout.trim(), expected);
     }
   } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test("Linux root installs do not start root services or change the owner on upgrade", () => {
+  const script = [
+    'fail() { echo "$*" >&2; exit 1; }',
+    'id() { for user do :; done; case "$user" in root|root-alias) echo 0;; qa) echo 1000;; *) return 1;; esac; }',
+    fn(read("./install-linux.sh"), "service_user"),
+    'service_user "$1"',
+  ].join("\n");
+  for (const [caller, requested, installed, expected] of [
+    ["", "", "", "wand"],
+    ["root", "", "", "wand"],
+    ["root-alias", "", "", "wand"],
+    ["qa", "", "", "qa"],
+    ["root", "qa", "", "qa"],
+    ["qa", "", "wand", "wand"],
+    ["root", "", "qa", "qa"],
+    ["root", "wand", "qa", null],
+    ["root", "root", "", null],
+    ["root", "root-alias", "", null],
+  ]) {
+    const result = spawnSync("sh", ["-ec", script, "sh", installed], {
+      encoding: "utf8", env: { ...process.env, SUDO_USER: caller, WAND_SERVICE_USER: requested },
+    });
+    const scenario = JSON.stringify({ caller, requested, installed });
+    assert.equal(result.status, expected === null ? 1 : 0, `${scenario}: ${result.stderr}`);
+    assert.equal(result.stdout.trim(), expected ?? "", scenario);
+  }
 });
 
 test("Linux reports a failed durable operation before later successful result statuses", () => {

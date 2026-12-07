@@ -7,7 +7,8 @@
 # Either way the update source becomes the official feed (a host this one followed is forgotten), and the run ends
 # only when every module answers on the new build: the gateway and web client by restarting the gateway, the
 # terminal and conversation services by restarting them too (executions are interrupted; conversation history is kept).
-# Environment: WAND_PORT (default: the existing install's port, else 3210), WAND_SERVICE_USER (default: the invoking user).
+# First install: WAND_PORT defaults to 3210. WAND_SERVICE_USER defaults to the sudo caller or to wand for root.
+# Updates keep the existing port and service user.
 # Tests only: WAND_MANIFEST_URL overrides the feed (file:// is accepted only through it),
 # WAND_PLATFORM picks the artifact, WAND_PRINT_PLAN=1 prints the resolved plan and exits.
 set -eu
@@ -90,19 +91,45 @@ printf '%s\n' "$GLIBC" | awk '$1 == "glibc" { split($2,v,"."); if (v[1] > 2 || (
 if [ "$(id -u)" != 0 ]; then
   command -v sudo >/dev/null || fail 'sudo is required for system service installation.'
   [ -f "$0" ] || fail 'Save this installer to a file before invoking it directly.'
-  exec sudo env "WAND_SERVICE_USER=${WAND_SERVICE_USER:-$(id -un)}" "WAND_PORT=${WAND_PORT:-}" "WAND_MANIFEST_URL=${WAND_MANIFEST_URL:-}" sh "$0" "$@"
+  exec sudo env "WAND_SERVICE_USER=${WAND_SERVICE_USER:-}" "WAND_PORT=${WAND_PORT:-}" "WAND_MANIFEST_URL=${WAND_MANIFEST_URL:-}" sh "$0" "$@"
 fi
-USER_NAME=${WAND_SERVICE_USER:-${SUDO_USER:-}}
-case "$USER_NAME" in root|*[!a-zA-Z0-9_-]*) fail 'A non-root service user is required.' ;; esac
-PORT=${WAND_PORT:-}
-case "$PORT" in *[!0-9]*) fail 'WAND_PORT must be a number.' ;; esac
-# Upgrading keeps the port the existing install uses (the web UI can change it in network.json).
-if [ -z "$PORT" ] && [ -f /opt/wand-core/install.json ]; then
+
+service_user() {
+  requested=${WAND_SERVICE_USER:-}
+  installed=$1
+  if [ -n "$installed" ]; then
+    [ -z "$requested" ] || [ "$requested" = "$installed" ] || fail "Wand already runs as $installed; reinstalling cannot change its service user."
+    user=$installed
+  elif [ -n "$requested" ]; then
+    user=$requested
+  else
+    caller_uid=$(id -u -- "${SUDO_USER:-root}" 2>/dev/null) || caller_uid=0
+    user=wand
+    [ "$caller_uid" = 0 ] || user=$SUDO_USER
+  fi
+  case "$user" in root|[!a-zA-Z_]*|*[!a-zA-Z0-9_-]*) fail 'Choose a non-root account for the Wand services.' ;; esac
+  uid=$(id -u "$user" 2>/dev/null) || uid=
+  [ "$uid" != 0 ] || fail 'Choose a non-root account for the Wand services.'
+  printf '%s\n' "$user"
+}
+
+INSTALLED_USER=$(systemctl show --property=User --value wand-core-gatewayd.service) || fail 'Could not query the Wand service in systemd.'
+if [ -f /opt/wand-core/install.json ] && [ -z "$INSTALLED_USER" ]; then
+  fail 'An existing Wand installation has no service user in systemd. Restore its service configuration before reinstalling.'
+fi
+USER_NAME=$(service_user "$INSTALLED_USER")
+PORT=${WAND_PORT:-3210}
+if [ -f /opt/wand-core/install.json ]; then
   OLD=$(tr -d '\n\r' < /opt/wand-core/install.json)
   OLD_DATA=$(json_field "$OLD" data string)
+  PORT=
   [ -z "$OLD_DATA" ] || [ ! -f "$OLD_DATA/network.json" ] || PORT=$(json_field "$(tr -d '\n\r' < "$OLD_DATA/network.json")" port number)
   [ -n "$PORT" ] || PORT=$(json_field "$OLD" port number)
+  PORT=${PORT:-3210}
+  [ "${WAND_PORT:-$PORT}" = "$PORT" ] || fail "Wand already uses port $PORT. Change it in the Web client's network settings."
 fi
+case "$PORT" in ''|0*|*[!0-9]*) fail 'WAND_PORT must be an integer from 1024 to 65535.' ;; esac
+[ "${#PORT}" -le 5 ] && [ "$PORT" -ge 1024 ] && [ "$PORT" -le 65535 ] || fail 'WAND_PORT must be an integer from 1024 to 65535.'
 for command in curl tar awk sed tr wc systemctl; do command -v "$command" >/dev/null || fail "Missing required command: $command"; done
 if command -v sha256sum >/dev/null; then sha() { sha256sum "$1" | awk '{print $1}'; }
 elif command -v shasum >/dev/null; then sha() { shasum -a 256 "$1" | awk '{print $1}'; }
@@ -124,48 +151,55 @@ tar -xzf "$ARCHIVE" -C "$TEMP/extract" --no-same-owner
 BUNDLE=$TEMP/extract/wand-core
 [ -f "$BUNDLE/install.sh" ] && [ -d "$BUNDLE/bin" ] || fail 'Unexpected bundle layout; nothing was installed.'
 
+KEEP=0
+VERSION=$(tr -d ' \r\n' < "$BUNDLE/VERSION")
+BUILD=$(json_field "$(tr -d '\n\r' < "$BUNDLE/build.json")" build number)
 if [ -f /opt/wand-core/current/VERSION ]; then
   current=$(cat /opt/wand-core/current/VERSION)
   current_build=$(json_field "$(cat /opt/wand-core/current/build.json 2>/dev/null)" build number)
-  candidate=$(cat "$BUNDLE/VERSION")
-  candidate_build=$(json_field "$(cat "$BUNDLE/build.json")" build number)
-  if [ "$("$BUNDLE/bin/updater" compare "$candidate" "$current")" != newer ] || [ "${candidate_build:-0}" -le "${current_build:-0}" ]; then
+  if [ "$("$BUNDLE/bin/updater" compare "$VERSION" "$current")" != newer ] || [ "${BUILD:-0}" -le "${current_build:-0}" ]; then
     printf 'Keeping installed Wand Core %s (%s).\n' "$current" "$current_build"
-    exit 0
+    KEEP=1
+    VERSION=$current
+    BUILD=$current_build
   fi
 fi
 
-if [ -e /opt/wand/current ] || systemctl list-unit-files wand-scheduler.service 2>/dev/null | grep -q wand-scheduler; then
-  printf '%s\n' 'An older Wand install (wand-scheduler / wand-server) is left as is; both default to port 3210, so stop the old services first or set WAND_PORT to another port.'
-fi
-
-set -- --prefix /opt/wand-core
-[ -z "$USER_NAME" ] || set -- "$@" --user "$USER_NAME"
-[ -z "$PORT" ] || set -- "$@" --port "$PORT"
 RESTART_SCOPE=none
 RECORD=/opt/wand-core/state/restart-terminal
-if grep -q -- '--restart-services)' "$BUNDLE/install.sh"; then
-  RESTART_SCOPE=services
-  RECORD=/opt/wand-core/state/restart-services
-  set -- "$@" --restart-services
-elif grep -q -- '--restart-terminal)' "$BUNDLE/install.sh"; then
-  RESTART_SCOPE=terminal
-  set -- "$@" --restart-terminal
-fi
-printf '%s\n' 'Updating services interrupts active executions; conversation history is kept.'
-# Piped installs (curl | sh) have no terminal on stdin; the first-account prompt reads the controlling terminal.
-if [ ! -t 0 ] && ( : </dev/tty ) 2>/dev/null; then sh "$BUNDLE/install.sh" "$@" </dev/tty
-else sh "$BUNDLE/install.sh" "$@"; fi
-# The channel later updates follow; the updater runs as the service user, which owns state/.
-printf '%s' "$CHANNEL" > /opt/wand-core/state/channel
-[ -z "$USER_NAME" ] || chown "$USER_NAME": /opt/wand-core/state/channel
-rm -f /opt/wand-core/state/peer
+select_restart_scope() {
+  if grep -q -- '--restart-services)' "$1"; then
+    RESTART_SCOPE=services
+    RECORD=/opt/wand-core/state/restart-services
+  elif grep -q -- '--restart-terminal)' "$1"; then
+    RESTART_SCOPE=terminal
+  fi
+}
+
+install_bundle() {
+  if [ -e /opt/wand/current ] || systemctl list-unit-files wand-scheduler.service 2>/dev/null | grep -q wand-scheduler; then
+    printf '%s\n' 'An older Wand install (wand-scheduler / wand-server) is left as is; both default to port 3210, so stop the old services first or set WAND_PORT to another port.'
+  fi
+  set -- --prefix /opt/wand-core --user "$USER_NAME" --port "$PORT"
+  select_restart_scope "$BUNDLE/install.sh"
+  case "$RESTART_SCOPE" in
+    services) set -- "$@" --restart-services ;;
+    terminal) set -- "$@" --restart-terminal ;;
+  esac
+  [ -z "$INSTALLED_USER" ] || printf '%s\n' 'Updating services interrupts active executions; conversation history is kept.'
+  # Piped installs (curl | sh) have no terminal on stdin; the first-account prompt reads the controlling terminal.
+  if [ ! -t 0 ] && ( : </dev/tty ) 2>/dev/null; then sh "$BUNDLE/install.sh" "$@" </dev/tty
+  else sh "$BUNDLE/install.sh" "$@"; fi
+  # The updater owns state/. Do not write into it with installer privileges.
+  runuser -u "$USER_NAME" -- sh -ec 'printf "%s" "$1" > /opt/wand-core/state/channel; rm -f /opt/wand-core/state/peer' sh "$CHANNEL"
+}
+if [ "$KEEP" = 1 ]; then select_restart_scope /opt/wand-core/current/install.sh
+else install_bundle; fi
 
 # Every module on the new build: the gateway answers on it and the terminal service is no longer behind
 # (the new gateway restarts it as soon as it is up and drops the record once it has).
-VERSION=$(tr -d ' \r\n' < "$BUNDLE/VERSION")
-BUILD=$(json_field "$(tr -d '\n\r' < "$BUNDLE/build.json" 2>/dev/null)" build number)
-LISTEN=${PORT:-3210}
+LISTEN=$PORT
+WEB_URL=http://127.0.0.1:$LISTEN
 on_build() {
   hello=$(curl -fsS -m 2 "http://127.0.0.1:$LISTEN/v1/hello" 2>/dev/null) || return 1
   [ "$(json_field "$hello" version string)" = "$VERSION" ] && [ "$(json_field "$hello" build number)" = "${BUILD:-0}" ] \
@@ -174,16 +208,36 @@ on_build() {
     && { [ "$RESTART_SCOPE" = none ] || [ ! -e "$RECORD" ]; }
 }
 UP=0
-for _ in $(seq 1 120); do
+ATTEMPTS=120
+[ "$KEEP" = 0 ] || ATTEMPTS=1
+for _ in $(seq 1 "$ATTEMPTS"); do
   if [ "$RESTART_SCOPE" = services ] && [ -f "$RECORD" ] && [ "$(json_field "$(tr -d '\n\r' < "$RECORD")" status first_string)" = failed ]; then
     fail "The confirmed terminal/conversation service restart failed; see journalctl -u wand-core-gatewayd -u wand-core-sessiond -u wand-core-agentd."
   fi
   if on_build; then UP=1; break; fi
   sleep 1
 done
-[ "$UP" = 1 ] || fail "Wand Core $VERSION was installed but did not come up completely on port $LISTEN within 2 minutes; see journalctl -u wand-core-gatewayd -u wand-core-sessiond -u wand-core-agentd."
-if [ "$RESTART_SCOPE" = services ]; then
+[ "$UP" = 1 ] || fail "Wand Core $VERSION did not confirm readiness on port $LISTEN; see journalctl -u wand-core-gatewayd -u wand-core-sessiond -u wand-core-agentd."
+for daemon in gatewayd sessiond agentd; do
+  systemctl is-active --quiet "wand-core-$daemon.service" || fail "Wand $daemon is not running; see journalctl -u wand-core-$daemon."
+done
+web_response=$(curl -fsS -m 5 "$WEB_URL/" -o /dev/null -w '%{http_code} %{content_type}') || web_response=
+case "$web_response" in
+  '200 text/html'*) ;;
+  *) fail "Wand Core is running, but the Web client is not reachable at $WEB_URL/." ;;
+esac
+if [ "$KEEP" = 1 ]; then
+  printf 'Installed Wand Core %s (%s) is running on port %s.\n' "$VERSION" "${BUILD:-0}" "$LISTEN"
+elif [ "$RESTART_SCOPE" = services ]; then
   printf 'Wand Core %s (%s) is running on port %s, terminal and conversation services included.\n' "$VERSION" "${BUILD:-0}" "$LISTEN"
 else
   printf 'Wand Core %s (%s) is running on port %s; this older package does not verify conversation service updates.\n' "$VERSION" "${BUILD:-0}" "$LISTEN"
+fi
+printf '\nFrom your computer, open an SSH tunnel using the same SSH login as for this server:\n'
+printf '  ssh -N -L 127.0.0.1:%s:127.0.0.1:%s user@server\n' "$LISTEN" "$LISTEN"
+printf 'Then open %s/ in your browser.\n' "$WEB_URL"
+if [ "$(json_field "$hello" setupRequired string_boolean)" = true ]; then
+  printf 'Create your Web account on that page. First-time setup cannot use the server LAN address.\n'
+else
+  printf 'Sign in with your existing Wand account.\n'
 fi
