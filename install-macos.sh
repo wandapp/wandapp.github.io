@@ -10,8 +10,21 @@
 # A build newer than the feed (a local one) is kept, never downgraded; its own Core is still brought in line.
 # WAND_RELEASE_URL overrides the App feed (tests only; file:// only through it). WAND_PRINT_PLAN=1 prints the plan.
 set -eu
-ASSET=Wand-macOS-arm64.dmg
 fail() { printf '%s\n' "$*" >&2; exit 1; }
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) ARCH=arm64 ;;
+  Darwin-x86_64)
+    # A terminal running under Rosetta reports x86_64 even on Apple Silicon.
+    if [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
+      ARCH=arm64
+    else
+      ARCH=x64
+    fi ;;
+  *) fail 'Wand requires macOS on Apple Silicon or Intel.' ;;
+esac
+ASSET=Wand-macOS-$ARCH.dmg
+FEED=release.json
+if [ "$ARCH" = x64 ]; then FEED=release-x64.json; fi
 CHANNEL=stable
 for arg in "$@"; do
   case "$arg" in
@@ -20,9 +33,9 @@ for arg in "$@"; do
   esac
 done
 if [ "$CHANNEL" = beta ]; then
-  RELEASE_JSON_URL=${WAND_RELEASE_URL:-https://github.com/wandapp/app/releases/download/beta/release.json}
+  RELEASE_JSON_URL=${WAND_RELEASE_URL:-https://github.com/wandapp/app/releases/download/beta/$FEED}
 else
-  RELEASE_JSON_URL=${WAND_RELEASE_URL:-https://github.com/wandapp/app/releases/latest/download/release.json}
+  RELEASE_JSON_URL=${WAND_RELEASE_URL:-https://github.com/wandapp/app/releases/latest/download/$FEED}
 fi
 # valid_version X.Y.Z or X.Y.Z-beta.N
 valid_version() { printf '%s' "$1" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$'; }
@@ -31,7 +44,6 @@ newer() {
   key() { printf '%s %s' "$1" "${2:-0}" | awk '{ split($1, p, /[.-]/); b = (p[4] == "beta") ? p[5] : 999999; printf "%09d%09d%09d%09d%012d", p[1], p[2], p[3], b, $2 }'; }
   [ "${2:-0}" -gt "${4:-0}" ] && [ "$(key "$1" 0)" \> "$(key "$3" 0)" ]
 }
-[ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] || fail 'This release requires Apple Silicon macOS 13 or newer.'
 MAJOR=$(sw_vers -productVersion | cut -d. -f1)
 [ "$MAJOR" -ge 13 ] || fail 'macOS 13 or newer is required.'
 json() { /usr/bin/plutil -extract "$1" raw -o - "$2" 2>/dev/null; }

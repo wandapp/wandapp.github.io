@@ -19,6 +19,8 @@ test("the download button points at the latest release asset and needs no per-re
     "https://github.com/wandapp/app/releases/latest/download/Wand-macOS-arm64.dmg",
   );
   assert.match(html, new RegExp(`id="download"[^>]*\\s+href="${downloadURL}"`.replace(/\./g, "\\.")));
+  assert.equal(channels.stable.intelDownload, "https://github.com/wandapp/app/releases/latest/download/Wand-macOS-x64.dmg");
+  assert.ok(html.includes(`id="download-intel" href="${channels.stable.intelDownload}"`));
   assert.match(releasesURL, /^https:\/\/github\.com\/wandapp\/app\/releases$/);
   for (const file of ["./index.html", "./main.js", "./release.js"]) {
     const text = await read(file);
@@ -58,6 +60,7 @@ test("the page exposes one automatic installation command without a manual start
 test("the Beta channel runs the same installer with --beta and offers the Beta dmg", () => {
   assert.equal(betaInstallCommand, `${installCommand.replace(/\| sh$/, "| sh -s -- --beta")}`);
   assert.equal(betaDownloadURL, "https://github.com/wandapp/app/releases/download/beta/Wand-macOS-arm64.dmg");
+  assert.equal(channels.beta.intelDownload, "https://github.com/wandapp/app/releases/download/beta/Wand-macOS-x64.dmg");
   assert.deepEqual(Object.keys(channels), ["stable", "beta"]);
   assert.equal(channels.stable.command, installCommand);
   assert.equal(channels.beta.command, betaInstallCommand);
@@ -65,7 +68,7 @@ test("the Beta channel runs the same installer with --beta and offers the Beta d
 
 test("every installer accepts --beta and passes it on", async () => {
   assert.match(await read("./install.sh"), /sh "\$script" "\$@"/);
-  for (const [file, feed] of [["./install-macos.sh", /app\/releases\/download\/beta\/release\.json/], ["./install-linux.sh", /core\/releases\/download\/beta\/manifest\.json/]]) {
+  for (const [file, feed] of [["./install-macos.sh", /app\/releases\/download\/beta\/\$FEED/], ["./install-linux.sh", /core\/releases\/download\/beta\/manifest\.json/]]) {
     const text = await read(file);
     assert.match(text, /--beta\) CHANNEL=beta/);
     assert.match(text, feed);

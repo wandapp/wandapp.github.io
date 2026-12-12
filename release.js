@@ -16,11 +16,13 @@ export const channels = {
   stable: {
     command: installCommand,
     download: downloadURL,
+    intelDownload: `${releasesURL}/latest/download/Wand-macOS-x64.dmg`,
     note: "Mac 上安装 App 与后台服务，Linux 上安装服务；已安装的直接升级到最新正式版。",
   },
   beta: {
     command: betaInstallCommand,
     download: betaDownloadURL,
+    intelDownload: `${releasesURL}/download/beta/Wand-macOS-x64.dmg`,
     note: "安装或升级到最新构建，之后自动更新也走 Beta。App 已签名，可能未经 Apple 公证。",
   },
 };

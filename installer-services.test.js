@@ -107,3 +107,29 @@ test("Linux reports a failed durable operation before later successful result st
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout.trim(), "failed");
 });
+
+test("Mac installer pairs each channel's manifest with the native chip's image", () => {
+  const [setup, rest] = read("./install-macos.sh").split("# valid_version");
+  assert.ok(rest);
+  const script = [
+    'uname() { if [ "$1" = -s ]; then echo Darwin; else echo "$MACHINE"; fi; }',
+    'sysctl() { echo "$TRANSLATED"; }',
+    setup,
+    'echo "$RELEASE_JSON_URL $ASSET"',
+  ].join("\n");
+  for (const [machine, translated, manifest, arch] of [
+    ["arm64", "0", "release.json", "arm64"],
+    ["x86_64", "0", "release-x64.json", "x64"],
+    ["x86_64", "1", "release.json", "arm64"],
+  ]) {
+    for (const beta of [false, true]) {
+      const result = spawnSync("sh", ["-c", script, "install-macos.sh", ...(beta ? ["--beta"] : [])], {
+        encoding: "utf8",
+        env: { MACHINE: machine, TRANSLATED: translated },
+      });
+      assert.equal(result.status, 0, result.stderr);
+      const channel = beta ? "download/beta" : "latest/download";
+      assert.equal(result.stdout.trim(), `https://github.com/wandapp/app/releases/${channel}/${manifest} Wand-macOS-${arch}.dmg`);
+    }
+  }
+});
