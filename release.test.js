@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
+  androidDownloadURL,
+  betaAndroidDownloadURL,
   channels,
   copyCommand,
   installCommand,
@@ -21,6 +23,8 @@ test("the download button points at the latest release asset and needs no per-re
   assert.match(html, new RegExp(`id="download"[^>]*\\s+href="${downloadURL}"`.replace(/\./g, "\\.")));
   assert.equal(channels.stable.intelDownload, "https://github.com/wandapp/app/releases/latest/download/Wand-macOS-x64.dmg");
   assert.ok(html.includes(`id="download-intel" href="${channels.stable.intelDownload}"`));
+  assert.equal(androidDownloadURL, "https://github.com/wandapp/android/releases/latest/download/Wand-Android.apk");
+  assert.match(html, new RegExp(`id="download-android"[^>]*\\s+href="${androidDownloadURL}"`.replace(/\./g, "\\.")));
   assert.match(releasesURL, /^https:\/\/github\.com\/wandapp\/app\/releases$/);
   for (const file of ["./index.html", "./main.js", "./release.js"]) {
     const text = await read(file);
@@ -61,6 +65,8 @@ test("the Beta channel runs the same installer with --beta and offers the Beta d
   assert.equal(betaInstallCommand, `${installCommand.replace(/\| sh$/, "| sh -s -- --beta")}`);
   assert.equal(betaDownloadURL, "https://github.com/wandapp/app/releases/download/beta/Wand-macOS-arm64.dmg");
   assert.equal(channels.beta.intelDownload, "https://github.com/wandapp/app/releases/download/beta/Wand-macOS-x64.dmg");
+  assert.equal(betaAndroidDownloadURL, "https://github.com/wandapp/android/releases/download/beta/Wand-Android.apk");
+  assert.equal(channels.beta.androidDownload, betaAndroidDownloadURL);
   assert.deepEqual(Object.keys(channels), ["stable", "beta"]);
   assert.equal(channels.stable.command, installCommand);
   assert.equal(channels.beta.command, betaInstallCommand);

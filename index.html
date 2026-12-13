@@ -78,7 +78,12 @@
           </p>
           <p class="alt">
             <a href="https://testflight.apple.com/join/CJ5YJvRd">iOS · TestFlight</a>
-            <span>测试名额与版本以 TestFlight 为准。</span>
+            <a
+              id="download-android"
+              aria-label="下载 Android APK"
+              href="https://github.com/wandapp/android/releases/latest/download/Wand-Android.apk"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14" /></svg>Android · APK</a>
+            <span>Android 8.0+ · iOS 名额以 TestFlight 为准</span>
           </p>
         </div>
       </section>
@@ -105,7 +110,7 @@
           <div id="e2e">
             <dt>端到端加密</dt>
             <dd>
-              Mac 与 iPhone 和每台主机之间的通讯全部端到端加密（Noise 协议）。配对时交换密钥，之后每条连接都用它验证主机身份并协商新的会话密钥，不依赖
+              Mac、iPhone 与 Android 和每台主机之间的通讯全部端到端加密（Noise 协议）。配对时交换密钥，之后每条连接都用它验证主机身份并协商新的会话密钥，不依赖
               https 或证书；中途的路由器、代理都只能看到密文。浏览器访问网页不在此范围内。
             </dd>
           </div>
@@ -129,7 +134,8 @@
             <dt>更新</dt>
             <dd>
               再运行一次安装命令即可升级到最新版。加 <code>--beta</code> 切换到 Beta，去掉则回到正式版；App 里「设置 → 更新」也可以检查和安装。版本与校验文件见
-              <a href="https://github.com/wandapp/app/releases">App</a> 与
+              <a href="https://github.com/wandapp/app/releases">App</a>、
+              <a href="https://github.com/wandapp/android/releases">Android</a> 与
               <a href="https://github.com/wandapp/core/releases">Core</a> 的版本记录。
             </dd>
           </div>

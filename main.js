@@ -7,6 +7,7 @@ const status = byId("copy-status");
 const copy = byId("copy-install");
 const download = byId("download");
 const intelDownload = byId("download-intel");
+const androidDownload = byId("download-android");
 const tabs = [...document.querySelectorAll("[data-channel-option]")];
 
 let channel = "stable";
@@ -24,6 +25,7 @@ function select(next, focus = false) {
   );
   download.href = c.download;
   intelDownload.href = c.intelDownload;
+  if (androidDownload) androidDownload.href = c.androidDownload;
   status.textContent = c.note;
   for (const tab of tabs) {
     const on = tab.dataset.channelOption === next;
