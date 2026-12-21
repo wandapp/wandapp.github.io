@@ -59,11 +59,62 @@ resolve_artifact() {
 
 fetch_manifest() { # fetch_manifest DEST
   case "$MANIFEST_URL" in
-    https://*) curl --proto '=https' --tlsv1.2 -fLSs "$MANIFEST_URL" -o "$1" || fail 'Could not read the release feed.' ;;
+    https://github.com/wandapp/core/releases/*)
+      mirror="https://wand.huniu.fun/wandapp/${MANIFEST_URL#https://github.com/wandapp/}"
+      race_dir=$(mktemp -d "${TMPDIR:-/tmp}/wand-m.XXXXXX")
+      ( curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 15 -fLSs "$MANIFEST_URL" -o "$race_dir/gh.json" 2>/dev/null && [ -s "$race_dir/gh.json" ] && echo "$race_dir/gh.json" > "$race_dir/win" ) &
+      p1=$!
+      ( curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 15 -fLSs "$mirror" -o "$race_dir/mirror.json" 2>/dev/null && [ -s "$race_dir/mirror.json" ] && echo "$race_dir/mirror.json" > "$race_dir/win" ) &
+      p2=$!
+      won=
+      for _ in $(seq 1 200); do
+        if [ -s "$race_dir/win" ]; then won=$(cat "$race_dir/win"); break; fi
+        if ! kill -0 "$p1" 2>/dev/null && ! kill -0 "$p2" 2>/dev/null; then break; fi
+        sleep 0.1
+      done
+      kill "$p1" "$p2" 2>/dev/null || true
+      wait "$p1" "$p2" 2>/dev/null || true
+      [ -n "$won" ] || { [ -s "$race_dir/win" ] && won=$(cat "$race_dir/win"); }
+      if [ -z "$won" ]; then rm -rf "$race_dir"; fail 'Could not read the release feed.'; fi
+      cp "$won" "$1"
+      rm -rf "$race_dir" ;;
+    https://*) curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 15 -fLSs "$MANIFEST_URL" -o "$1" || fail 'Could not read the release feed.' ;;
     file://*) [ -n "${WAND_MANIFEST_URL:-}" ] || fail 'Unexpected release feed location.'
       curl -fSs "$MANIFEST_URL" -o "$1" || fail 'Could not read the release feed.' ;;
     *) fail 'Unexpected release feed location.' ;;
   esac
+}
+
+download_asset_with_fallback() { # download_asset_with_fallback PRIMARY_URL DEST
+  primary=$1 dest=$2
+  case "$primary" in
+    https://github.com/wandapp/core/releases/*)
+      mirror="https://wand.huniu.fun/wandapp/${primary#https://github.com/wandapp/}" ;;
+    *)
+      curl --proto '=https' --tlsv1.2 -fLSs "$primary" -o "$dest"
+      return $? ;;
+  esac
+  probe_dir=$(mktemp -d "${TMPDIR:-/tmp}/wand-probe.XXXXXX")
+  ( curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 10 --range 0-65535 --max-filesize 65536 -fLSs "$primary" -o "$probe_dir/a" 2>/dev/null && [ -s "$probe_dir/a" ] && echo "$primary" > "$probe_dir/win" ) &
+  pa=$!
+  ( curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 10 --range 0-65535 --max-filesize 65536 -fLSs "$mirror" -o "$probe_dir/b" 2>/dev/null && [ -s "$probe_dir/b" ] && echo "$mirror" > "$probe_dir/win" ) &
+  pb=$!
+  first=$primary second=$mirror
+  for _ in $(seq 1 120); do
+    if [ -s "$probe_dir/win" ]; then
+      winner=$(cat "$probe_dir/win")
+      if [ "$winner" = "$mirror" ]; then first=$mirror second=$primary; fi
+      break
+    fi
+    if ! kill -0 "$pa" 2>/dev/null && ! kill -0 "$pb" 2>/dev/null; then break; fi
+    sleep 0.1
+  done
+  kill "$pa" "$pb" 2>/dev/null || true
+  wait "$pa" "$pb" 2>/dev/null || true
+  rm -rf "$probe_dir"
+  if curl --proto '=https' --tlsv1.2 --connect-timeout 8 --max-time 600 -fLSs "$first" -o "$dest"; then return 0; fi
+  rm -f "$dest"
+  curl --proto '=https' --tlsv1.2 --connect-timeout 8 --max-time 600 -fLSs "$second" -o "$dest"
 }
 
 case "$(uname -m)" in aarch64|arm64) ARCH=arm64 ;; x86_64|amd64) ARCH=x64 ;; *) ARCH= ;; esac
@@ -141,7 +192,7 @@ fetch_manifest "$TEMP/manifest.json"
 resolve_artifact "$TEMP/manifest.json" "$PLATFORM"
 
 ARCHIVE=$TEMP/core.tar.gz
-curl --proto '=https' --tlsv1.2 -fLSs "$ART_URL" -o "$ARCHIVE" || fail 'Could not download Wand Core.'
+download_asset_with_fallback "$ART_URL" "$ARCHIVE" || fail 'Could not download Wand Core.'
 [ "$(wc -c < "$ARCHIVE" | tr -d ' ')" = "$ART_SIZE" ] || fail 'Downloaded size does not match the release feed.'
 [ "$(sha "$ARCHIVE")" = "$(printf '%s' "$ART_SHA" | tr 'A-F' 'a-f')" ] || fail 'Checksum mismatch; nothing was installed.'
 tar -tzf "$ARCHIVE" > "$TEMP/entries" || fail 'Unreadable archive.'

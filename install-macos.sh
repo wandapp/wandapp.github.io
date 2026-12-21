@@ -68,8 +68,66 @@ resolve_release() { # resolve_release FILE -> sets VERSION BUILD URL SHA NOTARIZ
 }
 META=$(mktemp -d "${TMPDIR:-/tmp}/wand-release.XXXXXX")
 trap 'rm -rf "$META"' EXIT HUP INT TERM
+MIRROR_URL=
 case "$RELEASE_JSON_URL" in
-  https://*) curl --proto '=https' --tlsv1.2 -fLSs "$RELEASE_JSON_URL" -o "$META/release.json" || fail 'Could not read release.json.' ;;
+  https://github.com/wandapp/app/releases/*)
+    MIRROR_URL="https://wand.huniu.fun/wandapp/${RELEASE_JSON_URL#https://github.com/wandapp/}" ;;
+esac
+race_fetch_manifest() { # race_fetch_manifest DEST
+  if [ -z "$MIRROR_URL" ]; then
+    curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 15 -fLSs "$RELEASE_JSON_URL" -o "$1" || fail 'Could not read release.json.'
+    return 0
+  fi
+  ( curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 15 -fLSs "$RELEASE_JSON_URL" -o "$META/gh.json" 2>/dev/null && [ -s "$META/gh.json" ] && echo "$META/gh.json" > "$META/win" ) &
+  p1=$!
+  ( curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 15 -fLSs "$MIRROR_URL" -o "$META/mirror.json" 2>/dev/null && [ -s "$META/mirror.json" ] && echo "$META/mirror.json" > "$META/win" ) &
+  p2=$!
+  won=
+  for _ in $(seq 1 200); do
+    if [ -s "$META/win" ]; then won=$(cat "$META/win"); break; fi
+    if ! kill -0 "$p1" 2>/dev/null && ! kill -0 "$p2" 2>/dev/null; then break; fi
+    sleep 0.1
+  done
+  kill "$p1" "$p2" 2>/dev/null || true
+  wait "$p1" "$p2" 2>/dev/null || true
+  [ -n "$won" ] || { [ -s "$META/win" ] && won=$(cat "$META/win"); }
+  [ -n "$won" ] || fail 'Could not read release.json.'
+  cp "$won" "$1"
+}
+download_asset_with_fallback() { # download_asset_with_fallback PRIMARY_URL DEST
+  primary=$1 dest=$2
+  case "$primary" in
+    https://github.com/wandapp/app/releases/*)
+      mirror="https://wand.huniu.fun/wandapp/${primary#https://github.com/wandapp/}" ;;
+    *)
+      curl --proto '=https' --tlsv1.2 -fLSs "$primary" -o "$dest"
+      return $? ;;
+  esac
+  # Race a 64 KiB range probe first to pick the faster reachable path without downloading the DMG twice.
+  probe_dir=$(mktemp -d "${TMPDIR:-/tmp}/wand-probe.XXXXXX")
+  ( curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 10 --range 0-65535 --max-filesize 65536 -fLSs "$primary" -o "$probe_dir/a" 2>/dev/null && [ -s "$probe_dir/a" ] && echo "$primary" > "$probe_dir/win" ) &
+  pa=$!
+  ( curl --proto '=https' --tlsv1.2 --connect-timeout 4 --max-time 10 --range 0-65535 --max-filesize 65536 -fLSs "$mirror" -o "$probe_dir/b" 2>/dev/null && [ -s "$probe_dir/b" ] && echo "$mirror" > "$probe_dir/win" ) &
+  pb=$!
+  first=$primary second=$mirror
+  for _ in $(seq 1 120); do
+    if [ -s "$probe_dir/win" ]; then
+      winner=$(cat "$probe_dir/win")
+      if [ "$winner" = "$mirror" ]; then first=$mirror second=$primary; fi
+      break
+    fi
+    if ! kill -0 "$pa" 2>/dev/null && ! kill -0 "$pb" 2>/dev/null; then break; fi
+    sleep 0.1
+  done
+  kill "$pa" "$pb" 2>/dev/null || true
+  wait "$pa" "$pb" 2>/dev/null || true
+  rm -rf "$probe_dir"
+  if curl --proto '=https' --tlsv1.2 --connect-timeout 8 --max-time 600 -fLSs "$first" -o "$dest"; then return 0; fi
+  rm -f "$dest"
+  curl --proto '=https' --tlsv1.2 --connect-timeout 8 --max-time 600 -fLSs "$second" -o "$dest"
+}
+case "$RELEASE_JSON_URL" in
+  https://*) race_fetch_manifest "$META/release.json" ;;
   file://*) [ -n "${WAND_RELEASE_URL:-}" ] || fail 'Unexpected release location.'; curl -fSs "$RELEASE_JSON_URL" -o "$META/release.json" || fail 'Could not read release.json.' ;;
   *) fail 'Unexpected release location.' ;;
 esac
@@ -123,7 +181,7 @@ if [ "$REPLACE" = 0 ]; then
   else printf 'Wand %s (%s) at %s is newer than the published %s (%s); kept.\n' "$INSTALLED" "$INSTALLED_BUILD" "$APP_PATH" "$VERSION" "$BUILD"; fi
 else
   printf 'Installing Wand %s (%s)...\n' "$VERSION" "$BUILD"
-  curl --proto '=https' --tlsv1.2 -fLSs "$URL" -o "$TEMP/$ASSET"
+  download_asset_with_fallback "$URL" "$TEMP/$ASSET" || fail 'Could not download Wand App.'
   printf '%s  %s\n' "$SHA" "$TEMP/$ASSET" | shasum -a 256 -c - >/dev/null || fail 'App checksum mismatch; nothing was installed.'
   mkdir "$TEMP/mnt"
   hdiutil attach -quiet -nobrowse -readonly -mountpoint "$TEMP/mnt" "$TEMP/$ASSET"

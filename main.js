@@ -11,21 +11,29 @@ const androidDownload = byId("download-android");
 const tabs = [...document.querySelectorAll("[data-channel-option]")];
 
 let channel = "stable";
+const onMirror = location.hostname === "wand.huniu.fun";
+const rewriteURL = (url) =>
+  onMirror
+    ? url
+        .replace(/^https:\/\/wandapp\.github\.io\//, "https://wand.huniu.fun/")
+        .replace(/^https:\/\/github\.com\/wandapp\//, "https://wand.huniu.fun/wandapp/")
+    : url;
 
 function select(next, focus = false) {
   channel = next;
   const c = channels[next];
+  const command = rewriteURL(c.command);
   install.dataset.channel = next;
   history.replaceState(null, "", next === "beta" ? "#beta" : location.pathname + location.search);
   code.replaceChildren(
-    ...c.command.split(" ").flatMap((word, i) => [
+    ...command.split(" ").flatMap((word, i) => [
       ...(i ? [" "] : []),
       Object.assign(document.createElement("span"), { textContent: word }),
     ]),
   );
-  download.href = c.download;
-  intelDownload.href = c.intelDownload;
-  if (androidDownload) androidDownload.href = c.androidDownload;
+  download.href = rewriteURL(c.download);
+  intelDownload.href = rewriteURL(c.intelDownload);
+  if (androidDownload) androidDownload.href = rewriteURL(c.androidDownload);
   status.textContent = c.note;
   for (const tab of tabs) {
     const on = tab.dataset.channelOption === next;
