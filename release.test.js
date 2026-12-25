@@ -21,8 +21,7 @@ test("the download button points at the latest release asset and needs no per-re
     "https://github.com/wandapp/app/releases/latest/download/Wand-macOS-arm64.dmg",
   );
   assert.match(html, new RegExp(`id="download"[^>]*\\s+href="${downloadURL}"`.replace(/\./g, "\\.")));
-  assert.equal(channels.stable.intelDownload, "https://github.com/wandapp/app/releases/latest/download/Wand-macOS-x64.dmg");
-  assert.ok(html.includes(`id="download-intel" href="${channels.stable.intelDownload}"`));
+  assert.doesNotMatch(html, /Wand-macOS-x64\.dmg/);
   assert.equal(androidDownloadURL, "https://github.com/wandapp/android/releases/latest/download/Wand-Android.apk");
   assert.match(html, new RegExp(`id="download-android"[^>]*\\s+href="${androidDownloadURL}"`.replace(/\./g, "\\.")));
   assert.match(releasesURL, /^https:\/\/github\.com\/wandapp\/app\/releases$/);
@@ -64,7 +63,7 @@ test("the page exposes one automatic installation command without a manual start
 test("the Beta channel runs the same installer with --beta and offers the Beta dmg", () => {
   assert.equal(betaInstallCommand, `${installCommand.replace(/\| sh$/, "| sh -s -- --beta")}`);
   assert.equal(betaDownloadURL, "https://github.com/wandapp/app/releases/download/beta/Wand-macOS-arm64.dmg");
-  assert.equal(channels.beta.intelDownload, "https://github.com/wandapp/app/releases/download/beta/Wand-macOS-x64.dmg");
+  assert.equal(channels.beta.intelDownload, undefined);
   assert.equal(betaAndroidDownloadURL, "https://github.com/wandapp/android/releases/download/beta/Wand-Android.apk");
   assert.equal(channels.beta.androidDownload, betaAndroidDownloadURL);
   assert.deepEqual(Object.keys(channels), ["stable", "beta"]);

@@ -32,7 +32,7 @@ function select(next, focus = false) {
     ]),
   );
   download.href = rewriteURL(c.download);
-  intelDownload.href = rewriteURL(c.intelDownload);
+  if (intelDownload && c.intelDownload) intelDownload.href = rewriteURL(c.intelDownload);
   if (androidDownload) androidDownload.href = rewriteURL(c.androidDownload);
   status.textContent = c.note;
   for (const tab of tabs) {
