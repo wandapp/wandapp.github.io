@@ -19,7 +19,7 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-for (const installer of ["install.sh", "install-macos.sh", "install-linux.sh"]) {
+for (const installer of ["install.sh", "install-macos.sh", "install-linux.sh", "relay.sh"]) {
   try {
     await access(installer);
     await cp(installer, `dist/${installer}`);
