@@ -7,6 +7,7 @@ for (const file of [
   "styles.css",
   "main.js",
   "release.js",
+  "showcase.js",
   "assets",
 ])
   await cp(file, `dist/${file}`, { recursive: true });

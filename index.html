@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="一条命令安装 Wand II：Mac 上安装 App 与服务，Linux 上安装服务。连接本机与远程电脑上的终端。"
+      content="一条命令安装 Wand II：在 Mac、iPhone 与 Android 上无缝接管本机与远程主机的终端与 AI 编程对话。"
     />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <title>Wand II</title>
     <link rel="icon" href="./assets/brand-mark.svg" type="image/svg+xml" />
@@ -17,38 +17,51 @@
   </head>
   <body>
     <a class="skip" href="#main">跳到正文</a>
-    <header class="site-header wrap">
-      <a class="brand" href="./" aria-label="Wand II 首页"
-        >Wand<span class="ii" aria-hidden="true"></span></a
-      >
-      <nav aria-label="主导航">
-        <a href="#guide">说明</a
-        ><a href="https://github.com/wandapp/app/releases"
-          >版本记录<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg></a
-        >
-      </nav>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./" aria-label="Wand II 首页">
+          Wand<span class="ii" aria-hidden="true"></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#showcase">演示</a>
+          <a href="#platforms">下载</a>
+          <a href="#guide">说明</a>
+          <a href="https://github.com/wandapp/app/releases" class="ext-link">
+            版本记录<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+          </a>
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="切换浅色或深色外观"
+            title="切换外观"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+            </svg>
+          </button>
+        </nav>
+      </div>
     </header>
 
     <main id="main">
       <section class="hero wrap" aria-labelledby="hero-title">
         <h1 id="hero-title">Wand<span class="ii"><span class="ii-text"> II</span></span></h1>
-        <p class="lead">连接本机或远程电脑，继续你的终端工作。</p>
-
-        <ul class="highlights">
-          <li><a href="#e2e"><strong>端到端加密</strong></a><span>Noise 协议，不依赖证书</span></li>
-          <li><strong>终端常驻</strong><span>关掉窗口、升级服务都不中断</span></li>
-          <li><strong>多台主机</strong><span>本机与远程电脑在同一处</span></li>
-          <li><strong>原生 Mac App</strong><span>SwiftUI 绘制，不是网页套壳</span></li>
-        </ul>
+        <p class="lead">连接本机与远程主机，跨设备接管你的终端与 AI 编程对话。</p>
 
         <div class="install" id="install" data-channel="stable">
           <div class="install-bar">
             <div class="channel" role="radiogroup" aria-label="版本通道">
               <span class="channel-thumb" aria-hidden="true"></span>
-              <button type="button" role="radio" aria-checked="true" data-channel-option="stable">正式版</button
-              ><button type="button" role="radio" aria-checked="false" tabindex="-1" data-channel-option="beta">Beta</button>
+              <button type="button" role="radio" aria-checked="true" data-channel-option="stable">正式版</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-channel-option="beta">Beta</button>
             </div>
-            <span class="platforms">macOS · Linux</span>
+            <span class="platforms-meta">macOS (Apple Silicon) · Linux (ARM64 / x64)</span>
           </div>
 
           <div class="command">
@@ -67,41 +80,659 @@
             Mac 上安装 App 与后台服务，Linux 上安装服务；已安装的直接升级到最新正式版。
           </p>
 
-          <p class="alt">
+          <div class="quick-downloads" aria-label="客户端直接下载">
             <a
               id="download"
-              aria-label="下载 macOS 版（Apple Silicon）"
+              class="dl-primary"
+              aria-label="下载 macOS 版（仅支持 Apple Silicon）"
               href="https://github.com/wandapp/app/releases/latest/download/Wand-macOS-arm64.dmg"
-              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14" /></svg>Apple Silicon</a>
-            <span>macOS 13 或更高版本</span>
-          </p>
-          <p class="alt">
-            <a href="https://testflight.apple.com/join/CJ5YJvRd">iOS · TestFlight</a>
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14" /></svg>
+              <span>macOS · Apple Silicon</span>
+            </a>
+            <a class="dl-link" href="https://testflight.apple.com/join/CJ5YJvRd">
+              <span>iOS · TestFlight</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+            </a>
             <a
               id="download-android"
+              class="dl-link"
               aria-label="下载 Android APK"
               href="https://github.com/wandapp/android/releases/latest/download/Wand-Android.apk"
-              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14" /></svg>Android · APK</a>
-            <span>Android 8.0+ · iOS 名额以 TestFlight 为准</span>
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14" /></svg>
+              <span>Android · APK</span>
+            </a>
+            <span class="dl-note">macOS 13+，仅提供 Apple Silicon 安装包（无 Intel 版）</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="showcase" aria-label="产品动画演示">
+        <div class="wrap showcase-inner">
+          <div class="showcase-controls">
+            <div class="scene-tabs" role="tablist" aria-label="演示场景切换">
+              <button
+                type="button"
+                role="tab"
+                id="tab-agent"
+                aria-selected="true"
+                aria-controls="scene-agent"
+                data-scene-tab="agent"
+              >
+                <span class="tab-label">AI 编程与终端</span>
+                <span class="tab-progress" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-mobile"
+                aria-selected="false"
+                tabindex="-1"
+                aria-controls="scene-mobile"
+                data-scene-tab="mobile"
+              >
+                <span class="tab-label">手机接力审批</span>
+                <span class="tab-progress" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-hosts"
+                aria-selected="false"
+                tabindex="-1"
+                aria-controls="scene-hosts"
+                data-scene-tab="hosts"
+              >
+                <span class="tab-label">多主机常驻</span>
+                <span class="tab-progress" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-e2ee"
+                aria-selected="false"
+                tabindex="-1"
+                aria-controls="scene-e2ee"
+                data-scene-tab="e2ee"
+              >
+                <span class="tab-label">端到端加密</span>
+                <span class="tab-progress" aria-hidden="true"><span></span></span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="playback-btn"
+              id="showcase-playback"
+              aria-pressed="false"
+              aria-label="暂停动画演示"
+              title="暂停 / 继续"
+            >
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 6v12M15 6v12" />
+              </svg>
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 6.5v11l9-5.5-9-5.5Z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="theater" id="theater" data-active-scene="agent">
+            <!-- Scene 1: Structured Coding Agent + Split Native Terminal -->
+            <div
+              class="scene scene-agent"
+              id="scene-agent"
+              role="tabpanel"
+              aria-labelledby="tab-agent"
+              data-scene="agent"
+              data-active="true"
+              data-step="1"
+            >
+              <div class="app-window">
+                <aside class="app-sidebar" aria-hidden="true">
+                  <div class="sidebar-top">
+                    <div class="traffic-lights">
+                      <span class="tl tl-red"></span>
+                      <span class="tl tl-yellow"></span>
+                      <span class="tl tl-green"></span>
+                    </div>
+                    <span class="new-task-pill">+ 新建任务</span>
+                  </div>
+
+                  <div class="sidebar-group">
+                    <div class="sidebar-label">硅基员工</div>
+                    <div class="sidebar-item">
+                      <span class="bot-avatar">W</span>
+                      <span class="item-body">
+                        <span class="item-title">Wand Bot</span>
+                        <span class="item-sub">待命 · 2 个工作区</span>
+                      </span>
+                      <span class="dot dot-green"></span>
+                    </div>
+                  </div>
+
+                  <div class="sidebar-group">
+                    <div class="sidebar-label">运行中</div>
+                    <div class="sidebar-item is-selected">
+                      <span class="status-slot agent-sidebar-status"></span>
+                      <span class="item-body">
+                        <span class="item-title">修复重连会话恢复</span>
+                        <span class="item-sub">wand-core · Codex</span>
+                      </span>
+                    </div>
+                    <div class="sidebar-item">
+                      <span class="dot dot-amber"></span>
+                      <span class="item-body">
+                        <span class="item-title">同步推送令牌</span>
+                        <span class="item-sub">wand-ios · 等待批准</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="sidebar-group sidebar-done">
+                    <div class="sidebar-label">已完成</div>
+                    <div class="sidebar-item is-muted">
+                      <span class="dot dot-muted"></span>
+                      <span class="item-body">
+                        <span class="item-title">配置统一迁入 SQLite</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="sidebar-footer">
+                    <span class="host-pill">
+                      <span class="dot dot-green"></span>
+                      <span>Mac Studio · 本机</span>
+                    </span>
+                    <span class="host-count">2 台</span>
+                  </div>
+                </aside>
+
+                <div class="app-main">
+                  <div class="app-topbar">
+                    <div class="capsule-group">
+                      <span class="capsule-title">wand-core</span>
+                      <span class="capsule-sep">/</span>
+                      <span class="capsule-sub">修复重连会话恢复</span>
+                    </div>
+                    <div class="capsule-actions">
+                      <span class="capsule-chip chip-diff">变更 <b>+28</b> <i>−9</i></span>
+                      <span class="capsule-chip chip-term">原生终端</span>
+                    </div>
+                  </div>
+
+                  <div class="split-body">
+                    <div class="chat-pane">
+                      <div class="msg-user step-item" data-show-from="1">
+                        修复 worker 重连时的会话恢复，并跑完回归测试
+                      </div>
+
+                      <div class="msg-thinking" aria-hidden="true">
+                        <span class="agent-glyph">C</span>
+                        <strong>Codex</strong>
+                        <span class="assistant-meta">
+                          <span class="mini-spinner"></span>
+                          <span>正在读取工作区上下文…</span>
+                        </span>
+                      </div>
+
+                      <div class="msg-assistant step-item" data-show-from="2">
+                        <div class="assistant-head">
+                          <span class="agent-glyph">C</span>
+                          <strong>Codex</strong>
+                          <span class="assistant-meta agent-state-label">
+                            <span class="mini-spinner" aria-hidden="true"></span>
+                            <span class="label-running">正在执行 · 2 步</span>
+                            <span class="label-done">已完成 · 2 步</span>
+                          </span>
+                        </div>
+
+                        <ol class="activity-timeline">
+                          <li class="tl-done">
+                            <span class="tl-dot"></span>
+                            <span>读取 <code>core/crates/sessiond/src/reconnect.rs</code></span>
+                          </li>
+                          <li class="tl-edit">
+                            <span class="tl-dot"></span>
+                            <span>编辑 <code>reconnect.rs</code> 保留 scrollback epoch 并补发增量行</span>
+                          </li>
+                        </ol>
+
+                        <div class="diff-card" aria-label="代码变更预览">
+                          <div class="diff-line diff-del"><span>−</span><code>self.screen.reset_buffer();</code></div>
+                          <div class="diff-line diff-add"><span>+</span><code>self.screen.preserve_epoch(last_line_id);</code></div>
+                          <div class="diff-line diff-add"><span>+</span><code>self.replay_missed_rows(cursor)?;</code></div>
+                        </div>
+
+                        <p class="assistant-reply step-item" data-show-from="4">
+                          已修复重连时重置缓冲的问题，保留原行号序列并增量回放缺失输出。右侧终端已验证 42 项回归测试全部通过。
+                        </p>
+                      </div>
+
+                      <div class="composer-island" aria-hidden="true">
+                        <span class="composer-placeholder">继续追问、切分支或安排下一步…</span>
+                        <span class="composer-meta">
+                          <span class="composer-pill">Codex · 高深度</span>
+                          <span class="composer-send">↑</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="term-split" aria-label="原生终端分屏">
+                      <div class="term-head">
+                        <span class="dot dot-green"></span>
+                        <span>sessiond · zsh</span>
+                        <span class="term-badge">PTY 常驻</span>
+                      </div>
+                      <div class="term-body">
+                        <div class="term-line t-1"><span class="t-path">~/wand-core</span> <span class="t-prompt">$</span> cargo test -p sessiond</div>
+                        <div class="term-line t-2 t-dim">   Compiling wand-sessiond v0.5.57</div>
+                        <div class="term-line t-3 t-dim">     Running unittests src/lib.rs</div>
+                        <div class="term-line t-4">test reconnect::preserves_epoch ... <span class="t-ok">ok</span></div>
+                        <div class="term-line t-5">test reconnect::replays_delta ... <span class="t-ok">ok</span></div>
+                        <div class="term-line t-6">test pty::survives_gateway_restart ... <span class="t-ok">ok</span></div>
+                        <div class="term-line t-7 t-ok">test result: ok. 42 passed; 0 failed</div>
+                        <div class="term-line t-8"><span class="t-path">~/wand-core</span> <span class="t-prompt">$</span> <span class="term-cursor"></span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scene 2: Mobile Continuity & Remote Approval (Mac + iPhone Dynamic Island) -->
+            <div
+              class="scene scene-mobile"
+              id="scene-mobile"
+              role="tabpanel"
+              aria-labelledby="tab-mobile"
+              data-scene="mobile"
+              data-active="false"
+              data-step="1"
+            >
+              <div class="handoff-grid">
+                <div class="handoff-host">
+                  <div class="panel-chrome">
+                    <div class="traffic-lights">
+                      <span class="tl tl-red"></span>
+                      <span class="tl tl-yellow"></span>
+                      <span class="tl tl-green"></span>
+                    </div>
+                    <span class="panel-title">Mac Studio · Wand Core</span>
+                    <span class="state-pill host-state-pill">
+                      <span class="pill-waiting">等待批准</span>
+                      <span class="pill-running">正在推送</span>
+                      <span class="pill-done">已完成</span>
+                    </span>
+                  </div>
+
+                  <div class="host-card-body">
+                    <div class="host-task-head">
+                      <strong>修复重连会话恢复</strong>
+                      <span>Codex · wand-core</span>
+                    </div>
+
+                    <div class="approval-box">
+                      <div class="approval-label">
+                        <span class="lbl-wait">待确认操作</span>
+                        <span class="lbl-approved">已由 iPhone 批准</span>
+                      </div>
+                      <code class="approval-cmd">git push origin feat/reconnect</code>
+                      <p class="approval-hint">
+                        <span class="hint-wait">操作已暂停，等待你在 Mac 或已配对手机上确认。</span>
+                        <span class="hint-approved">已通过 Noise IK 加密通道收到确认，主机继续执行。</span>
+                      </p>
+                    </div>
+
+                    <div class="host-log">
+                      <div class="log-waiting t-dim">等待确认后执行 git push origin feat/reconnect…</div>
+                      <div class="log-line log-1">Enumerating objects: 14, done.</div>
+                      <div class="log-line log-2">To github.com:wandapp/core.git</div>
+                      <div class="log-line log-3 t-ok">   a83f21c..9d4b0e2  feat/reconnect → synced</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="handoff-bridge" aria-hidden="true">
+                  <div class="bridge-line">
+                    <span class="bridge-pulse"></span>
+                  </div>
+                  <span class="bridge-tag">Noise IK · 加密直达</span>
+                </div>
+
+                <div class="iphone-frame" aria-label="iPhone 客户端审批演示">
+                  <div class="iphone-screen">
+                    <div class="iphone-statusbar">
+                      <span>09:41</span>
+                      <div class="dynamic-island">
+                        <span class="di-mark"></span>
+                        <span class="di-dot"></span>
+                        <span class="di-text di-wait">等待批准 · 1</span>
+                        <span class="di-text di-ok">已完成</span>
+                      </div>
+                      <span class="iphone-signal">5G</span>
+                    </div>
+
+                    <div class="ios-nav">
+                      <span class="ios-host-chip">Mac Studio</span>
+                      <span class="ios-title">待跟进</span>
+                    </div>
+
+                    <div class="ios-card">
+                      <div class="ios-card-head">
+                        <strong>修复重连会话恢复</strong>
+                        <span>刚刚</span>
+                      </div>
+                      <div class="ios-cmd">git push origin feat/reconnect</div>
+                      <div class="ios-actions">
+                        <span class="ios-btn ios-btn-ghost">拒绝</span>
+                        <button type="button" class="ios-btn ios-btn-primary" id="demo-approve-btn">
+                          <span class="btn-label-approve">批准执行</span>
+                          <span class="btn-label-approved">已批准 ✓</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="ios-toast">
+                      <span class="dot dot-green"></span>
+                      <span>远程分支已推送，42 项测试通过。</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scene 3: Multi-Host + Persistent Sessiond Surviving Gateway Upgrade -->
+            <div
+              class="scene scene-hosts"
+              id="scene-hosts"
+              role="tabpanel"
+              aria-labelledby="tab-hosts"
+              data-scene="hosts"
+              data-active="false"
+              data-step="1"
+            >
+              <div class="app-window hosts-window">
+                <div class="hosts-topbar">
+                  <div class="traffic-lights">
+                    <span class="tl tl-red"></span>
+                    <span class="tl tl-yellow"></span>
+                    <span class="tl tl-green"></span>
+                  </div>
+                  <div class="host-switcher" role="group" aria-label="切换示例主机">
+                    <button type="button" class="host-tab is-active" data-demo-host="tokyo">
+                      <span class="dot dot-green"></span>tokyo-gpu · Linux x64
+                    </button>
+                    <button type="button" class="host-tab" data-demo-host="mac">
+                      <span class="dot dot-green"></span>Mac Studio · 本机
+                    </button>
+                  </div>
+                  <div class="daemon-pills" aria-label="后台进程状态">
+                    <span class="daemon-pill daemon-gw"><i></i>gatewayd</span>
+                    <span class="daemon-pill daemon-sd"><i></i>sessiond 常驻</span>
+                    <span class="daemon-pill daemon-ad"><i></i>agentd 常驻</span>
+                  </div>
+                </div>
+
+                <div class="hosts-banner">
+                  <span class="banner-upgrading">gatewayd 正在原地更新至 v0.5.57 · 终端进程保持运行…</span>
+                  <span class="banner-ready">gatewayd 更新完成 · 0 行丢失 · PTY 未中断</span>
+                </div>
+
+                <div class="hosts-panes">
+                  <div class="host-pane pane-primary">
+                    <div class="term-head">
+                      <span class="dot dot-green"></span>
+                      <span>tokyo-gpu · /srv/train</span>
+                      <span class="term-badge">systemd · sessiond</span>
+                    </div>
+                    <div class="term-body">
+                      <div class="term-line"><span class="t-path">/srv/train</span> <span class="t-prompt">$</span> python train.py --epochs 40 --bf16</div>
+                      <div class="term-line t-dim">Epoch 17/40  [========&gt;-----------]  42%  loss=0.149  lr=3e-4</div>
+                      <div class="term-line h-line-1">Epoch 18/40  [=========&gt;----------]  45%  loss=0.142  lr=3e-4</div>
+                      <div class="term-line h-line-2">Epoch 19/40  [=========&gt;----------]  48%  loss=0.136  <span class="t-ok">checkpoint saved</span></div>
+                      <div class="term-line h-line-3">Epoch 20/40  [==========&gt;---------]  50%  loss=0.129  lr=2.8e-4</div>
+                      <div class="progress-meter" aria-hidden="true">
+                        <span class="progress-fill"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="host-pane pane-secondary">
+                    <div class="term-head">
+                      <span class="dot dot-green"></span>
+                      <span>Mac Studio · ~/new-wand</span>
+                      <span class="term-badge">launchd · 本机</span>
+                    </div>
+                    <div class="term-body">
+                      <div class="term-line"><span class="t-path">~/new-wand</span> <span class="t-prompt">$</span> git status -sb</div>
+                      <div class="term-line t-ok">## main...origin/main</div>
+                      <div class="term-line"><span class="t-path">~/new-wand</span> <span class="t-prompt">$</span> wand hosts ls</div>
+                      <div class="term-line">Mac Studio   <span class="t-ok">online</span>  local   v0.5.57</div>
+                      <div class="term-line">tokyo-gpu    <span class="t-ok">online</span>  relay   v0.5.57</div>
+                      <div class="term-line t-dim">3 daemons healthy · 0 dropped lines</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scene 4: End-to-End Encryption & Zero-Knowledge Relay -->
+            <div
+              class="scene scene-e2ee"
+              id="scene-e2ee"
+              role="tabpanel"
+              aria-labelledby="tab-e2ee"
+              data-scene="e2ee"
+              data-active="false"
+              data-step="1"
+            >
+              <div class="e2ee-stage">
+                <div class="e2ee-head">
+                  <span class="e2ee-proto">Noise_IK_25519_ChaChaPoly_SHA256</span>
+                  <span class="e2ee-step-badge">
+                    <span class="e-s1">1 / 3 · W3P2. 绑定主机静态公钥</span>
+                    <span class="e-s2">2 / 3 · 协商本次连接的临时密钥</span>
+                    <span class="e-s3">3 / 3 · 端到端加密传输 · 中转仅见密文</span>
+                  </span>
+                </div>
+
+                <div class="e2ee-diagram">
+                  <div class="arch-col arch-clients">
+                    <div class="arch-node node-client">
+                      <div class="node-head">
+                        <div class="node-title">你的客户端</div>
+                        <span class="node-status-dot" aria-hidden="true"></span>
+                      </div>
+                      <div class="node-list">
+                        <span>Mac App (Rust)</span>
+                        <span>iPhone (Swift)</span>
+                        <span>Android</span>
+                      </div>
+                      <div class="node-key">X25519 设备私钥</div>
+                    </div>
+                  </div>
+
+                  <div class="arch-col arch-paths">
+                    <div class="path-track path-direct">
+                      <span class="path-name">局域网 / SSH 直连</span>
+                      <div class="wire">
+                        <span class="packet packet-direct"></span>
+                      </div>
+                    </div>
+
+                    <div class="path-track path-relay">
+                      <div class="relay-node">
+                        <strong>自建 wand-relay</strong>
+                        <span class="relay-cipher">0x9f3a…c8e1 · 仅转发密文</span>
+                      </div>
+                      <div class="wire wire-relay">
+                        <span class="packet packet-relay"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="arch-col arch-host">
+                    <div class="arch-node node-host">
+                      <div class="node-head">
+                        <div class="node-title">你的主机 · Wand Core</div>
+                        <span class="node-status-dot" aria-hidden="true"></span>
+                      </div>
+                      <div class="core-modules">
+                        <div class="core-mod core-gw">
+                          <b>gatewayd</b>
+                          <span>Noise 验签与解密</span>
+                        </div>
+                        <div class="core-sub">
+                          <div class="core-mod"><b>sessiond</b><span>PTY 与行历史</span></div>
+                          <div class="core-mod"><b>agentd</b><span>结构化对话</span></div>
+                        </div>
+                      </div>
+                      <div class="node-key">主机公钥 · config.sqlite (0600)</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="e2ee-foot">
+                  <span>不依赖 HTTPS 或 CA 证书</span>
+                  <span>每条连接重新协商临时密钥</span>
+                  <span>支持一键自建零知识中继 <code>relay.sh</code></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="showcase-caption" id="showcase-caption" aria-live="polite">
+            界面与交互示意 · Rune 原生工作台在同屏内驱动结构化 Agent 对话、代码变更与常驻终端。
           </p>
         </div>
       </section>
 
-      <figure class="showcase">
-        <div class="stage wrap">
-          <picture>
-            <source srcset="./assets/screen-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img
-              class="shot"
-              src="./assets/screen-light.webp"
-              width="2560"
-              height="1440"
-              alt="Wand II 网页端：左侧是工作区与会话列表，右侧终端里运行着 git log 和 npm test"
-            />
-          </picture>
+      <section class="highlights-section wrap" aria-label="核心特性">
+        <ul class="highlights">
+          <li>
+            <strong>Rust + Metal 原生桌面端</strong>
+            <span>macOS 客户端由 Rune 原生渲染，不是网页套壳；iOS 与 Android 同样为原生实现。</span>
+          </li>
+          <li>
+            <strong>终端与对话独立常驻</strong>
+            <span><code>sessiond</code>、<code>agentd</code> 与 <code>gatewayd</code> 分离运行，关窗口或升级网关均不中断任务。</span>
+          </li>
+          <li>
+            <a href="#e2e"><strong>端到端加密与零知识中继</strong></a>
+            <span>Noise IK 协议校验主机公钥，不依赖证书；可局域网直连或自建 <code>wand-relay</code> 跨网访问。</span>
+          </li>
+          <li>
+            <strong>全平台接力与硅基员工</strong>
+            <span>统一调度 Codex、Claude Code、Qoder、Gemini CLI 等工具与定时任务，手机灵动岛即时审批。</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="platforms-section wrap" id="platforms" aria-labelledby="platforms-title">
+        <div class="section-head">
+          <h2 id="platforms-title">平台与下载</h2>
+          <p>同一台主机只需安装一次 Core，所有客户端直接连接。</p>
         </div>
-        <figcaption class="wrap">网页端</figcaption>
-      </figure>
+
+        <div class="platform-grid">
+          <article class="platform-row">
+            <div class="platform-name">
+              <h3>macOS</h3>
+              <span class="platform-tag">Apple Silicon</span>
+            </div>
+            <p class="platform-desc">
+              完整桌面工作台，内置 Core 后台服务，登录后自动运行。当前仅提供 Apple Silicon（arm64）安装包，暂不提供 Intel 版本。
+            </p>
+            <div class="platform-action">
+              <a
+                class="action-link"
+                data-download-role="macos"
+                href="https://github.com/wandapp/app/releases/latest/download/Wand-macOS-arm64.dmg"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14" /></svg>
+                <span>下载 DMG</span>
+              </a>
+              <span class="action-meta">macOS 13+</span>
+            </div>
+          </article>
+
+          <article class="platform-row">
+            <div class="platform-name">
+              <h3>Linux 主机</h3>
+              <span class="platform-tag">ARM64 · x64</span>
+            </div>
+            <p class="platform-desc">
+              使用页面上方的一条安装命令部署为 systemd 系统服务（<code>/opt/wand-core</code>），自带桌面 Web 工作台，服务以非 root 用户运行。
+            </p>
+            <div class="platform-action">
+              <a class="action-link" href="#install">
+                <span>使用上方命令</span>
+              </a>
+              <span class="action-meta">Debian 12+ / Ubuntu 24.04+</span>
+            </div>
+          </article>
+
+          <article class="platform-row">
+            <div class="platform-name">
+              <h3>iOS / iPadOS</h3>
+              <span class="platform-tag">TestFlight</span>
+            </div>
+            <p class="platform-desc">
+              原生 Swift 客户端，支持 APNs 推送、灵动岛与 Apple Watch 状态同步，随时处理审批或接力输入。纯客户端，不在手机上运行主机服务。
+            </p>
+            <div class="platform-action">
+              <a class="action-link" href="https://testflight.apple.com/join/CJ5YJvRd">
+                <span>加入 TestFlight</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+              </a>
+              <span class="action-meta">名额以 TestFlight 为准</span>
+            </div>
+          </article>
+
+          <article class="platform-row">
+            <div class="platform-name">
+              <h3>Android</h3>
+              <span class="platform-tag">APK</span>
+            </div>
+            <p class="platform-desc">
+              原生 Android 客户端，直接下载 APK 安装，通过 Noise IK 与你的 Mac 或 Linux 主机建立端到端加密连接。
+            </p>
+            <div class="platform-action">
+              <a
+                class="action-link"
+                data-download-role="android"
+                href="https://github.com/wandapp/android/releases/latest/download/Wand-Android.apk"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14" /></svg>
+                <span>下载 APK</span>
+              </a>
+              <span class="action-meta">Android 8.0+</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="relay-strip">
+          <div class="relay-info">
+            <strong>需要公网穿透？一键部署自建零知识中继 <code>wand-relay</code></strong>
+            <span>部署在你自己的 Linux 或 macOS 服务器上，仅转发加密密文，无需暴露内网端口。</span>
+          </div>
+          <div class="command command-compact">
+            <span class="command-prompt" aria-hidden="true">$</span>
+            <code id="relay-command">curl -fsSL https://wandapp.github.io/relay.sh | sh</code>
+            <button class="copy" id="copy-relay" type="button" aria-label="复制中继安装命令">
+              <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="2.5" />
+                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+              </svg>
+              <svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <p id="relay-status" class="status relay-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
 
       <section class="guide wrap" id="guide" aria-labelledby="guide-title">
         <h2 id="guide-title">说明</h2>
@@ -109,33 +740,34 @@
           <div id="e2e">
             <dt>端到端加密</dt>
             <dd>
-              Mac、iPhone 与 Android 和每台主机之间的通讯全部端到端加密（Noise 协议）。配对时交换密钥，之后每条连接都用它验证主机身份并协商新的会话密钥，不依赖
-              https 或证书；中途的路由器、代理都只能看到密文。浏览器访问网页不在此范围内。
+              Mac、iPhone 与 Android 客户端与主机之间的配对与握手由 Noise IK（<code>Noise_IK_25519_ChaChaPoly_SHA256</code>）保护，配对码（<code>W3P2.</code>）绑定主机静态公钥，每条连接重新协商临时会话密钥，不依赖 HTTPS 或 CA 证书。开启端到端加密后（iOS 与 Android 默认开启，macOS 可按主机自由切换），中途的路由器、代理与自建 <code>wand-relay</code> 均只能看到密文。浏览器访问网页不在此范围内。
             </dd>
           </div>
           <div>
-            <dt>Mac</dt>
-            <dd>安装 Wand App 与后台服务，登录后自动运行。已有的 App 会就地更新，正在运行的终端不会中断。</dd>
-          </div>
-          <div>
-            <dt>Linux</dt>
+            <dt>macOS 与架构</dt>
             <dd>
-              登录服务器后运行上方命令。可以用 root 安装，服务仍以普通用户运行。按终端提示设置网页账号。
-              安装完成后，在你的电脑上用安装器给出的 SSH 转发命令连接服务器，再打开它打印的网址。若还没有账号，在这个页面创建。
-              默认端口为 3210。支持 Debian 12、Ubuntu 24.04 或更新的 systemd / glibc 系统，ARM64 与 x64。
+              在 Apple Silicon Mac 上运行安装命令或下载 DMG，会安装原生 Rune 客户端与内置 Core 后台服务，登录后自动启动。已有 App 就地更新，正在运行的终端与对话不中断。当前版本仅构建发布 Apple Silicon（arm64）安装包，需要 macOS 13 或更高版本，暂不提供 Intel Mac 下载。
             </dd>
           </div>
           <div>
-            <dt>连接其他电脑</dt>
-            <dd>在远程电脑的 Wand 网页里点主机栏的加号，复制配对码；回到 Mac App，在主机栏点加号粘贴。两台电脑须能互相访问。</dd>
+            <dt>Linux 服务器</dt>
+            <dd>
+              登录服务器后运行上方安装命令。可以用 root 安装，服务仍以普通用户运行。安装完成后，在你的电脑上用安装器给出的 SSH 转发命令连接服务器，再打开它打印的本地地址创建或登录网页账号。默认端口为 <code>3210</code>，支持 Debian 12、Ubuntu 24.04 或更新的 systemd / glibc 2.36+ 系统（ARM64 与 x64）。
+            </dd>
           </div>
           <div>
-            <dt>更新</dt>
+            <dt>连接其他主机</dt>
             <dd>
-              再运行一次安装命令即可升级到最新版。加 <code>--beta</code> 切换到 Beta，去掉则回到正式版；App 里「设置 → 更新」也可以检查和安装。版本与校验文件见
+              在远程主机的 Wand 网页或 App 中生成一次性配对码（<code>W3P2.</code>），回到本机 Mac、iPhone 或 Android 客户端粘贴即可完成配对。同一局域网可直接连接；跨公网访问可配合 SSH 转发或自建 <code>wand-relay</code> 零知识中继。
+            </dd>
+          </div>
+          <div>
+            <dt>更新与通道</dt>
+            <dd>
+              再次运行安装命令即可升级到最新版；加上 <code>--beta</code> 切换至 Beta 通道，去掉参数则回到正式版。Mac App 内的「设置 → 更新与权限」也可以检查更新或配置自动更新。完整版本记录与校验文件见
               <a href="https://github.com/wandapp/app/releases">App</a>、
               <a href="https://github.com/wandapp/android/releases">Android</a> 与
-              <a href="https://github.com/wandapp/core/releases">Core</a> 的版本记录。
+              <a href="https://github.com/wandapp/core/releases">Core</a>。
             </dd>
           </div>
         </dl>
@@ -143,10 +775,17 @@
     </main>
 
     <footer class="site-footer wrap">
-      <a class="brand small" href="./" aria-label="Wand II 首页">Wand<span class="ii" aria-hidden="true"></span></a>
-      <a href="https://github.com/wandapp"
-        >GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg></a
-      >
+      <a class="brand small" href="./" aria-label="Wand II 首页">
+        Wand<span class="ii" aria-hidden="true"></span>
+      </a>
+      <div class="footer-links">
+        <a href="https://github.com/wandapp/app/releases">App</a>
+        <a href="https://github.com/wandapp/core/releases">Core</a>
+        <a href="https://github.com/wandapp/android/releases">Android</a>
+        <a href="https://github.com/wandapp" class="ext-link">
+          GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+        </a>
+      </div>
     </footer>
   </body>
 </html>

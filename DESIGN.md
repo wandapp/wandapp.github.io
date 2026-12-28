@@ -1,123 +1,107 @@
 ---
 name: Wand website
-description: Install-first Wand II page in the existing ink-and-paper identity, light and dark
+description: Install-first Wand II official site with animated interactive workbench showcase, light and dark
 colors:
-  paper: "#fff"
-  ink: "#171719"
+  paper: "#ffffff"
+  canvas: "#f5f5f7"
+  surface: "#efeff4"
+  elevated: "#ffffff"
+  well: "#e5e5ea"
+  ink: "#1d1d1f"
   ink-2: "#3a3a40"
-  muted: "#6b6b73"
-  faint: "#74747c"
-  line: "#e7e7ea"
-  surface: "#f5f5f6"
-  stage: "#f1f1f3"
-  accent: "#1f6b4b"
+  muted: "#6e6e73"
+  faint: "#76767d"
+  line: "#e5e5ea"
+  accent: "#0066cc"
+  accent-soft: "#ebf3ff"
+  green: "#1e8e49"
+  amber: "#b85d00"
+  red: "#d92d20"
   focus: "#245dc2"
   selection: "#d6e4f7"
-  cmd-bg: "#161618"
-  cmd-ink: "#f2f2f3"
-  cmd-muted: "#8d8d96"
-  cmd-line: "#2a2a2e"
-  copied: "#6fd3a3"
-  traffic-red: "#ff5f57"
-  traffic-yellow: "#febc2e"
-  traffic-green: "#28c840"
-  dark-paper: "#111113"
-  dark-ink: "#ededef"
-  dark-muted: "#9a9aa3"
+  cmd-bg: "#151518"
+  cmd-ink: "#f5f5f7"
+  cmd-muted: "#8e8e93"
+  cmd-line: "#2a2a2f"
+  dark-paper: "#0c0c0e"
+  dark-canvas: "#121215"
+  dark-surface: "#1b1b1f"
+  dark-elevated: "#191a1e"
+  dark-ink: "#f5f5f7"
+  dark-muted: "#98989d"
   dark-faint: "#8a8a93"
-  dark-line: "#26262a"
-  dark-accent: "#5fc596"
+  dark-line: "#25262b"
+  dark-accent: "#409cff"
+  dark-green: "#30d158"
+  dark-amber: "#ff9f0a"
 typography:
   display:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Segoe UI\", sans-serif"
-    fontSize: "clamp(56px, 8vw, 96px)"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"PingFang SC\", \"Segoe UI\", sans-serif"
+    fontSize: "clamp(52px, 7.2vw, 88px)"
     fontWeight: 700
     lineHeight: 1
     letterSpacing: "-0.045em"
   lead:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Segoe UI\", sans-serif"
-    fontSize: "clamp(18px, 2vw, 21px)"
-    lineHeight: 1.6
+    fontSize: "clamp(17px, 1.9vw, 20px)"
+    lineHeight: 1.58
   headline:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Segoe UI\", sans-serif"
     fontSize: "28px"
-    fontWeight: 650
+    fontWeight: 660
     letterSpacing: "-0.03em"
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Segoe UI\", sans-serif"
-    fontSize: "15px"
+    fontSize: "14.5px"
     lineHeight: 1.8
   small:
     fontSize: "13px"
-  label:
-    fontSize: "11px"
-  nav:
-    fontSize: "14px"
-  brand:
-    fontSize: "17px"
   code:
-    fontFamily: "ui-monospace, \"SF Mono\", SFMono-Regular, Menlo, monospace"
-    fontSize: "15px"
+    fontFamily: "\"SF Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontSize: "14.5px"
 rounded:
-  compact: "6px"
-  row: "7px"
-  control: "8px"
-  segment: "9px"
-  command: "12px"
-  window: "14px"
+  compact: "8px"
+  segment: "10px"
+  command: "14px"
+  window: "16px"
+  ios-card: "20px"
+  pill: "999px"
 spacing:
   small: "8px"
   medium: "16px"
   gutter: "32px"
-  section: "112px"
-components:
-  command:
-    backgroundColor: "{colors.cmd-bg}"
-    textColor: "{colors.cmd-ink}"
-    rounded: "{rounded.command}"
-    padding: "8px 8px 8px 20px"
-  channel-switch:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.segment}"
+  section: "96px"
 ---
 
-# Design System: Wand II website
+# Design System: Wand II Website
 
 ## Overview
 
-**Creative North Star: "Wand, with the cleanliness of Linear and Apple Notes"**
+**Creative North Star: "Wand II, with the clarity of Apple Notes, Linear, and Apple Liquid Glass"**
 
-The page is the install command. The "Wand II" wordmark, whose II is the double-cat mark itself (cap height, on the baseline, a word space after Wand; the same lockup as the apps), and one line of copy, then one row of four highlights (端到端加密 · 终端常驻 · 多台主机 · 原生 Mac App, each a bold term and one short line, divided by hairlines), then a dark command bar with a 正式版 / Beta switch; the dmg download is a quiet secondary link under a hairline. Below, a real screenshot of the web client (light and dark via `<picture>`, captioned 网页端) rests on a light stage band and starts inside the first screen at 1440×900, then a hairline definition list answers the follow-up questions, end-to-end encryption first. Existing double-cat mark, system typography, ink on paper; a full dark scheme follows the system setting.
+The site stays install-first while reflecting the full Wand II product: Rune native macOS workbench (Rust + Metal, Apple Silicon only), persistent split-daemon Core (`sessiond`, `agentd`, `gatewayd`), iOS & Android mobile continuity, and self-hosted zero-knowledge `wand-relay`. Static outdated screenshots are replaced by a four-scene interactive animated showcase rendered natively in HTML, CSS, and ES modules so it stays razor-sharp across light/dark schemes and all DPIs.
 
-## Colors
+## Colors & Surfaces
 
-Runtime source of truth: `styles.css :root` (light) and its `prefers-color-scheme: dark` block; the frontmatter records both. Ink and paper carry text; muted is body copy in the guide, faint is metadata and must keep ≥4.5:1. The command bar is always dark (`cmd-*`) in both schemes. Green accent marks prompts, passing output and connection dots only; focus and terminal paths use blue. Traffic-light colors belong to the window illustration only.
-
-## Typography
-
-System stack throughout (the user's Apple Notes reference). Monospace only for commands and terminal content. Display is the wordmark only.
+Runtime source of truth: `styles.css :root` (light) with automatic `@media (prefers-color-scheme: dark)` and explicit `data-theme="light"|"dark"` override from the header appearance toggle. Hierarchy comes from pure-white elevated surfaces (`#ffffff` / `#191a1e`) resting on quiet neutral bands (`#f5f5f7` / `#121215`) with crisp hairlines and subtle top-lit specular borders — zero neon glow, background grids, or boxy outlines.
 
 ## Layout
 
-Container 1184px with 32px gutters (20px under 640px). The hero is a centered column; the install block is 736px wide so the Beta command fits one line on desktop. The guide is a `1fr 2.2fr` grid on desktop and a single column under 900px; each row is `140px 1fr`. Under 640px the app sidebar and the `$` prompt hide and the copy button keeps only its icon. Command lines break between words only, except under 400px where the URL may break.
+Container `1184px` with `32px` gutters (`20px` under `640px`).
+1. Sticky frosted header (`64px`) with `Wand II` wordmark, quiet anchor links, Releases link, and light/dark toggle.
+2. Centered install-first hero (`748px` install block): 正式版 / Beta sliding switch, dark command bar, status line, and honest quick-download strip (`macOS · Apple Silicon`, `iOS · TestFlight`, `Android · APK`, explicitly stating no Intel macOS build).
+3. Full-bleed stage band (`#showcase`, `1080px` theater) hosting the four-scene interactive animated showcase with segmented scene tabs, playback progress indicator, pause/play control, and scene caption.
+4. Hairline four-column capabilities strip (`Rust + Metal 原生桌面端`, `终端与对话独立常驻`, `端到端加密与零知识中继`, `全平台接力与硅基员工`).
+5. Hairline platform & download matrix (`macOS Apple Silicon`, `Linux 主机`, `iOS / iPadOS`, `Android`) plus compact `wand-relay` self-hosting command strip.
+6. Hairline `1fr 2.2fr` guide `dl` answering encryption, macOS architecture, Linux setup, multi-host pairing/relay, and updates.
 
-## Elevation & Depth
+## Motion & Accessibility
 
-Two lifted objects: the command bar (short dark shadow) and the screenshot (layered soft shadow, 14px radius). Everything else is flat on hairlines.
-
-## Motion
-
-One authored moment: the channel switch thumb slides with an exponential ease-out (0.42s). Reduced motion removes it.
-
-## Components
-
-- Channel switch: a radiogroup of two buttons with a sliding thumb; arrow keys switch. `#beta` in the URL opens on Beta and the switch keeps the hash in sync.
-- Command bar: the visible command is rebuilt from `release.js` per channel; copy shows a check for 2.4s and the live status line announces success or selects the text when the clipboard is denied.
-- Guide: `dl` rows on hairlines, never cards.
+- Choreographed step state machine (`showcase.js`, `data-step="1..4"`) with GPU-composited transitions, one active spinner maximum on screen, and auto-pause when off-screen (`IntersectionObserver`) or hidden (`visibilitychange`).
+- Interactive controls inside scenes (`批准执行` on iPhone, host switcher in multi-host view) respond immediately to clicks.
+- Under `prefers-reduced-motion: reduce`, animations and auto-advance stop and every scene renders directly at its completed final state (`data-step="4"`).
+- Full keyboard navigation on `role="radiogroup"` and `role="tablist"`, `forced-colors: active` contrast fallback, and clean print layout.
 
 ## Do's and Don'ts
 
-- Do preserve the double-cat mark (drawn via CSS mask so it takes the ink of either scheme). It is the II of Wand II everywhere: header, hero and footer; never a separate mark beside or above a typed II.
-- Do keep every claim on the page true to what the installers do.
-- Don't add slogans, eyebrows, badges or feature cards; the four-item highlight row is the only feature list, text on hairlines.
-- Screenshots are real captures (`assets/screen-{light,dark}.webp`, 2560×1440) with no private hosts, paths or session content; no drawn window chrome around them.
+- Do preserve the double-cat mark (`assets/brand-mark.svg`) via CSS mask as the `II` of `Wand II` everywhere.
+- Do keep every platform claim truthful: macOS currently provides Apple Silicon (`arm64`) only; no Intel DMG link; macOS desktop client is Rust + Metal (Rune), not SwiftUI.
+- Do mark the interactive theater honestly as `界面与交互示意`.
+- Don't add runtime dependencies, frameworks, external fonts, telemetry, or `fetch()` calls.

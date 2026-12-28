@@ -10,8 +10,12 @@ import {
   betaInstallCommand,
   betaDownloadURL,
   downloadURL,
+  relayCommand,
   releasesURL,
+  rewriteMirrorURL,
 } from "./release.js";
+import { SHOWCASE_SCENES, stepForElapsed } from "./showcase.js";
+
 const read = (file) => readFile(new URL(file, import.meta.url), "utf8");
 
 test("the download button points at the latest release asset and needs no per-release edit", async () => {
@@ -32,7 +36,7 @@ test("the download button points at the latest release asset and needs no per-re
 });
 
 test("the page does not depend on the legacy feeds", async () => {
-  const text = (await read("./main.js")) + (await read("./index.html"));
+  const text = (await read("./main.js")) + (await read("./showcase.js")) + (await read("./index.html"));
   assert.doesNotMatch(text, /fetch\(/);
 });
 
@@ -69,6 +73,48 @@ test("the Beta channel runs the same installer with --beta and offers the Beta d
   assert.deepEqual(Object.keys(channels), ["stable", "beta"]);
   assert.equal(channels.stable.command, installCommand);
   assert.equal(channels.beta.command, betaInstallCommand);
+});
+
+test("mirror host rewriting covers install, relay, and download asset URLs", () => {
+  assert.equal(rewriteMirrorURL(installCommand, "wandapp.github.io"), installCommand);
+  assert.equal(
+    rewriteMirrorURL(installCommand, "wand.huniu.fun"),
+    "curl -fsSL https://wand.huniu.fun/install.sh | sh",
+  );
+  assert.equal(
+    rewriteMirrorURL(relayCommand, "wand.huniu.fun"),
+    "curl -fsSL https://wand.huniu.fun/relay.sh | sh",
+  );
+  assert.equal(
+    rewriteMirrorURL(downloadURL, "wand.huniu.fun"),
+    "https://wand.huniu.fun/wandapp/app/releases/latest/download/Wand-macOS-arm64.dmg",
+  );
+  assert.equal(
+    rewriteMirrorURL(androidDownloadURL, "wand.huniu.fun"),
+    "https://wand.huniu.fun/wandapp/android/releases/latest/download/Wand-Android.apk",
+  );
+});
+
+test("the page uses the interactive animated showcase instead of stale static screenshots or SwiftUI macOS claims", async () => {
+  const html = await read("./index.html");
+  assert.doesNotMatch(html, /screen-light\.webp|screen-dark\.webp|SwiftUI 绘制/);
+  assert.match(html, /仅提供 Apple Silicon/);
+  assert.ok(html.includes(relayCommand));
+  for (const scene of SHOWCASE_SCENES) {
+    assert.match(html, new RegExp(`id="scene-${scene.id}"`));
+    assert.match(html, new RegExp(`data-scene-tab="${scene.id}"`));
+  }
+});
+
+test("showcase step timeline advances monotonically across scene milestones", () => {
+  assert.equal(SHOWCASE_SCENES.length, 4);
+  for (const scene of SHOWCASE_SCENES) {
+    assert.equal(stepForElapsed(0, scene.steps), 1);
+    for (let i = 0; i < scene.steps.length; i += 1) {
+      assert.equal(stepForElapsed(scene.steps[i], scene.steps), i + 1);
+    }
+    assert.equal(stepForElapsed(scene.durationMs, scene.steps), scene.steps.length);
+  }
 });
 
 test("every installer accepts --beta and passes it on", async () => {
